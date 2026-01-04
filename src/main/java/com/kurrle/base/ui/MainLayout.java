@@ -1,55 +1,64 @@
 package com.kurrle.base.ui;
 
-import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.applayout.AppLayout;
-import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.dependency.CssImport;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.Scroller;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.sidenav.SideNav;
-import com.vaadin.flow.component.sidenav.SideNavItem;
-import com.vaadin.flow.dom.Style;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.Layout;
-import com.vaadin.flow.server.menu.MenuConfiguration;
-import com.vaadin.flow.server.menu.MenuEntry;
-import com.vaadin.flow.theme.lumo.LumoUtility;
+import com.vaadin.flow.router.RouterLayout;
 
 @Layout
-public final class MainLayout extends AppLayout {
+@CssImport("./styles.css")
+public final class MainLayout extends AppLayout implements RouterLayout {
+
+    private final BottomNavigationComponent bottomNav;
+    private final Div contentWrapper;
 
     MainLayout() {
-        setPrimarySection(Section.DRAWER);
-        addToDrawer(createHeader(), new Scroller(createSideNav()));
+        addToNavbar(createHeader());
+        
+        // Create a wrapper for content with bottom padding
+        contentWrapper = new Div();
+        contentWrapper.setSizeFull();
+        contentWrapper.addClassName("main-layout-content-wrapper");
+        
+        // Create bottom navigation
+        bottomNav = new BottomNavigationComponent();
+        bottomNav.addClassName("main-layout-bottom-nav");
+        
+        // Add bottom navigation to the page
+        getElement().appendChild(bottomNav.getElement());
     }
 
-    private Component createHeader() {
-        // TODO Replace with real application logo and name
-        var appLogo = VaadinIcon.CUBES.create();
-        appLogo.setSize("48px");
-        appLogo.setColor("green");
+    private HorizontalLayout createHeader() {
+        var appLogo = VaadinIcon.HEART.create();
+        appLogo.setSize("32px");
+        appLogo.addClassName("main-layout-app-logo");
 
-        var appName = new Span("My Application");
-        appName.getStyle().setFontWeight(Style.FontWeight.BOLD);
+        var appName = new H2("Whoop Dashboard");
+        appName.addClassName("main-layout-app-name");
 
-        var header = new VerticalLayout(appLogo, appName);
+        var header = new HorizontalLayout(appLogo, appName);
         header.setAlignItems(FlexComponent.Alignment.CENTER);
+        header.setSpacing(true);
+        header.addClassName("main-layout-header");
+        
         return header;
     }
 
-    private SideNav createSideNav() {
-        var nav = new SideNav();
-        nav.addClassNames(LumoUtility.Margin.Horizontal.MEDIUM);
-        MenuConfiguration.getMenuEntries().forEach(entry -> nav.addItem(createSideNavItem(entry)));
-        return nav;
-    }
-
-    private SideNavItem createSideNavItem(MenuEntry menuEntry) {
-        if (menuEntry.icon() != null) {
-            return new SideNavItem(menuEntry.title(), menuEntry.path(), new Icon(menuEntry.icon()));
-        } else {
-            return new SideNavItem(menuEntry.title(), menuEntry.path());
+    @Override
+    public void showRouterLayoutContent(HasElement content) {
+        if (content != null) {
+            // Notify bottom nav about route changes
+            if (bottomNav instanceof com.vaadin.flow.router.BeforeEnterObserver) {
+                // The BeforeEnterObserver interface will be called automatically
+            }
         }
+        // Let AppLayout handle the content display
+        super.showRouterLayoutContent(content);
     }
 }

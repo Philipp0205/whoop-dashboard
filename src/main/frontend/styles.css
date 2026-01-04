@@ -1,0 +1,248 @@
+/* Add your styles here */
+
+/* Ensure all content stays within viewport */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Bottom Navigation Styling */
+vaadin-app-layout {
+  padding-bottom: 56px; /* Height of bottom navigation */
+}
+
+bottom-navigation-element {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+}
+
+/* Ensure content doesn't get hidden behind bottom navigation */
+vaadin-app-layout::part(content) {
+  padding-bottom: 56px;
+}
+
+/* Calendar Heat Map Styling */
+.react-calendar-heatmap {
+  width: 100%;
+  height: auto;
+  min-height: 150px;
+}
+
+.react-calendar-heatmap svg {
+  width: 100%;
+  height: auto;
+  min-height: 150px;
+}
+
+.react-calendar-heatmap text {
+  font-size: 10px;
+  fill: var(--lumo-secondary-text-color);
+}
+
+.react-calendar-heatmap rect {
+  rx: 2;
+  ry: 2;
+  stroke: transparent;
+  stroke-width: 0;
+}
+
+/* Ensure proper spacing between cells */
+.react-calendar-heatmap .react-calendar-heatmap-small-text {
+  font-size: 8px;
+}
+
+.react-calendar-heatmap .color-empty {
+  fill: var(--lumo-contrast-10pct);
+}
+
+.react-calendar-heatmap .color-scale-full {
+  fill: #0066ff;
+}
+
+.react-calendar-heatmap rect:hover {
+  stroke: var(--lumo-primary-color);
+  stroke-width: 2px;
+  opacity: 0.8;
+}
+
+/* Additional styling for checkbox group */
+vaadin-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lumo-space-s);
+}
+
+vaadin-checkbox {
+  margin-right: var(--lumo-space-m);
+}
+
+/* Responsive calendar grid */
+.calendar-grid {
+  /* 1 column on mobile (default) */
+  grid-template-columns: repeat(1, 1fr);
+}
+
+/* 3 columns on desktop (1024px and up) */
+@media (min-width: 1024px) {
+  .calendar-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Whoop Dashboard Styles */
+.dashboard-view {
+  overflow-x: hidden;
+  background-color: #f5f7fa;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+.dashboard-content-layout {
+  box-sizing: border-box;
+}
+
+.dashboard-section {
+  padding: var(--lumo-space-l);
+  background-color: white;
+  border-radius: var(--lumo-border-radius-l);
+  margin: var(--lumo-space-m);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-sizing: border-box;
+  max-width: calc(100% - var(--lumo-space-m) * 2);
+  overflow-x: hidden;
+}
+
+.upload-section {
+  padding: var(--lumo-space-xl);
+}
+
+.section-title {
+  margin-top: 0;
+}
+
+.secondary-text {
+  color: var(--lumo-secondary-text-color);
+}
+
+.button-layout {
+  margin-top: var(--lumo-space-m);
+}
+
+.filters-layout {
+  flex-wrap: wrap;
+}
+
+.calendars-container {
+  padding: var(--lumo-space-m);
+  overflow-x: hidden;
+}
+
+.calendar-grid-container {
+  display: grid;
+  gap: var(--lumo-space-s);
+  margin-top: var(--lumo-space-m);
+}
+
+.calendar-item {
+  width: 100%;
+  border: 1px solid var(--lumo-contrast-10pct);
+  border-radius: var(--lumo-border-radius-m);
+  min-width: 0; /* Allow shrinking on small screens */
+  overflow: hidden;
+  padding: var(--lumo-space-xs);
+}
+
+.stats-layout {
+  flex-wrap: wrap;
+  gap: var(--lumo-space-m);
+}
+
+.stat-card {
+  padding: var(--lumo-space-l);
+  background-color: var(--lumo-contrast-5pct);
+  border-radius: var(--lumo-border-radius-m);
+  flex: 1 1 150px;
+  min-width: 0;
+  text-align: center;
+}
+
+.stat-emoji {
+  font-size: 2rem;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--lumo-primary-text-color);
+  margin-top: var(--lumo-space-s);
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--lumo-secondary-text-color);
+  margin-top: var(--lumo-space-xs);
+}
+
+/* Main Layout Styles */
+.main-layout-content-wrapper {
+  padding-bottom: 56px;
+  box-sizing: border-box;
+}
+
+.main-layout-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.main-layout-header {
+  padding: var(--lumo-space-m);
+  width: 100%;
+}
+
+.main-layout-app-logo {
+  color: #22c55e;
+}
+
+.main-layout-app-name {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+/* Heatmap View Styles */
+.heatmaps-container {
+  padding: var(--lumo-space-m);
+  overflow-x: hidden;
+}
+
+.heatmap-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumo-space-m);
+  width: 100%;
+}
+
+.heatmap-item {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Calendar grid responsive styles */
+@media (min-width: 1024px) {
+  .calendar-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
