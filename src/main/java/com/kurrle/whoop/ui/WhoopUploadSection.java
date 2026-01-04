@@ -46,13 +46,12 @@ public class WhoopUploadSection extends Div {
         upload.setMaxFileSize(100 * 1024 * 1024); // 100 MB max
         upload.setWidthFull();
         
-        Button uploadButton = new Button("Choose File");
-        uploadButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        upload.setUploadButton(uploadButton);
-        upload.setDropLabel(new Paragraph("Drop your my_whoop_data_*.zip file here"));
+        // Use Upload's default button to avoid issues
+        upload.getElement().setAttribute("nodrop", false);
         
         // Handle successful upload
         upload.addSucceededListener(event -> {
+            System.out.println("Upload succeeded: " + event.getFileName());
             String fileName = event.getFileName();
             if (!fileName.matches("my_whoop_data_.*\\.zip")) {
                 Notification.show("Please upload a file matching the pattern: my_whoop_data_*.zip", 
@@ -79,6 +78,7 @@ public class WhoopUploadSection extends Div {
         });
         
         upload.addFailedListener(event -> {
+            System.out.println("Upload failed: " + event.getReason().getMessage());
             Notification.show("Upload failed: " + event.getReason().getMessage(), 
                     5000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
@@ -86,11 +86,14 @@ public class WhoopUploadSection extends Div {
         
         // Add sample data button
         Button loadSampleButton = new Button("Load Sample Data", event -> {
+            System.out.println("Load Sample Data button clicked");
+            Notification.show("Load Sample Data clicked!", 3000, Notification.Position.BOTTOM_END);
             if (onLoadSampleData != null) {
                 onLoadSampleData.run();
             }
         });
         loadSampleButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        loadSampleButton.getStyle().set("cursor", "pointer");
         
         HorizontalLayout buttonLayout = new HorizontalLayout(loadSampleButton);
         buttonLayout.addClassName("button-layout");

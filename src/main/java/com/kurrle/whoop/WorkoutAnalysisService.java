@@ -1,5 +1,6 @@
 package com.kurrle.whoop;
 
+import com.kurrle.whoop.data.WorkoutDataService;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
@@ -15,10 +16,17 @@ public class WorkoutAnalysisService {
     private static final DateTimeFormatter DATE_TIME_FORMATTER = 
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     
-    private List<Workout> allWorkouts = new ArrayList<>();
+    private final WorkoutDataService workoutDataService;
+    
+    public WorkoutAnalysisService(WorkoutDataService workoutDataService) {
+        this.workoutDataService = workoutDataService;
+    }
     
     public WorkoutAnalysis analyzeWorkouts(InputStream zipInputStream) throws IOException {
-        allWorkouts = parseWorkoutsFromZip(zipInputStream);
+        List<Workout> allWorkouts = parseWorkoutsFromZip(zipInputStream);
+        
+        // Store workouts in session
+        workoutDataService.setWorkouts(allWorkouts);
         
         // Analyze all workouts across all years
         List<Workout> validWorkouts = allWorkouts.stream()
@@ -36,6 +44,8 @@ public class WorkoutAnalysisService {
     }
     
     public WorkoutAnalysis analyzeWorkoutsByYear(int year) {
+        List<Workout> allWorkouts = workoutDataService.getWorkouts();
+        
         // Filter workouts for the specified year
         List<Workout> yearWorkouts = allWorkouts.stream()
             .filter(w -> w.workoutStartTime() != null && w.workoutStartTime().getYear() == year)
@@ -52,14 +62,11 @@ public class WorkoutAnalysisService {
     }
     
     public List<Workout> getAllWorkouts() {
-        return new ArrayList<>(allWorkouts);
-    }
-    
-    public void setAllWorkouts(List<Workout> workouts) {
-        this.allWorkouts = new ArrayList<>(workouts);
+        return workoutDataService.getWorkouts();
     }
     
     public List<Integer> getAvailableYears() {
+        List<Workout> allWorkouts = workoutDataService.getWorkouts();
         return allWorkouts.stream()
             .filter(w -> w.workoutStartTime() != null)
             .map(w -> w.workoutStartTime().getYear())
@@ -69,6 +76,7 @@ public class WorkoutAnalysisService {
     }
     
     public Set<String> getAvailableActivities() {
+        List<Workout> allWorkouts = workoutDataService.getWorkouts();
         return allWorkouts.stream()
             .map(Workout::activityName)
             .filter(name -> name != null && !name.isEmpty())
@@ -76,6 +84,7 @@ public class WorkoutAnalysisService {
     }
     
     public List<Workout> getWorkoutsByYearAndActivity(int year, String activity) {
+        List<Workout> allWorkouts = workoutDataService.getWorkouts();
         return allWorkouts.stream()
             .filter(w -> w.workoutStartTime() != null && w.workoutStartTime().getYear() == year)
             .filter(w -> activity.equals(w.activityName()))

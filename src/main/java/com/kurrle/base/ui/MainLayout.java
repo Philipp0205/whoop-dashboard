@@ -1,5 +1,6 @@
 package com.kurrle.base.ui;
 
+import com.kurrle.whoop.ui.BottomNavigationBar;
 import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.dependency.CssImport;
@@ -8,17 +9,21 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.router.AfterNavigationEvent;
+import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.Layout;
 import com.vaadin.flow.router.RouterLayout;
 
 @Layout
 @CssImport("./styles.css")
-public final class MainLayout extends AppLayout implements RouterLayout {
+public final class MainLayout extends AppLayout implements RouterLayout, AfterNavigationObserver {
 
-    private final BottomNavigationComponent bottomNav;
+    private final BottomNavigationBar bottomNav;
     private final Div contentWrapper;
 
-    MainLayout() {
+    MainLayout(BottomNavigationBar bottomNavigationBar) {
+        this.bottomNav = bottomNavigationBar;
+        
         addToNavbar(createHeader());
         
         // Create a wrapper for content with bottom padding
@@ -26,8 +31,7 @@ public final class MainLayout extends AppLayout implements RouterLayout {
         contentWrapper.setSizeFull();
         contentWrapper.addClassName("main-layout-content-wrapper");
         
-        // Create bottom navigation
-        bottomNav = new BottomNavigationComponent();
+        // Add CSS class for styling
         bottomNav.addClassName("main-layout-bottom-nav");
         
         // Add bottom navigation to the page
@@ -52,13 +56,22 @@ public final class MainLayout extends AppLayout implements RouterLayout {
 
     @Override
     public void showRouterLayoutContent(HasElement content) {
-        if (content != null) {
-            // Notify bottom nav about route changes
-            if (bottomNav instanceof com.vaadin.flow.router.BeforeEnterObserver) {
-                // The BeforeEnterObserver interface will be called automatically
-            }
-        }
         // Let AppLayout handle the content display
         super.showRouterLayoutContent(content);
+    }
+    
+    @Override
+    public void afterNavigation(AfterNavigationEvent event) {
+        // Update the bottom navigation state after each navigation
+        // This ensures buttons are enabled/disabled based on current data availability
+        bottomNav.updateDisabledState();
+    }
+    
+    /**
+     * Update the bottom navigation state based on current data availability.
+     * Called when workout data is uploaded or cleared.
+     */
+    public void updateBottomNavigationState() {
+        bottomNav.updateDisabledState();
     }
 }

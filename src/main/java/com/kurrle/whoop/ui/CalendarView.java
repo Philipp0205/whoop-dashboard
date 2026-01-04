@@ -1,15 +1,12 @@
 package com.kurrle.whoop.ui;
 
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
+import com.kurrle.base.ui.MainLayout;
 import com.kurrle.whoop.Workout;
-import com.kurrle.whoop.WorkoutAnalysis;
 import com.kurrle.whoop.WorkoutAnalysisService;
+import com.kurrle.whoop.data.WorkoutDataService;
 import com.kurrle.whoop.calendar.MuiCalendar;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.html.Div;
@@ -23,20 +20,25 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
-@Route("calendar")
+@Route(value = "calendar", layout = MainLayout.class)
 @PageTitle("Whoop Dashboard")
 @CssImport("./styles.css")
 public class CalendarView extends VerticalLayout {
 
     private final WorkoutAnalysisService workoutAnalysisService;
+    private final WorkoutDataService workoutDataService;
     private final Div controlsSection;
     private final Div calendarsContainer;
     
     private Select<Integer> yearSelect;
     private Select<String> activitySelect;
 
-    public CalendarView(WorkoutAnalysisService workoutAnalysisService) {
+    public CalendarView(
+            WorkoutAnalysisService workoutAnalysisService,
+            WorkoutDataService workoutDataService) {
         this.workoutAnalysisService = workoutAnalysisService;
+        this.workoutDataService = workoutDataService;
+        
         setWidthFull();
         setHeight(null); // Allow natural height growth
         setPadding(false);
@@ -45,7 +47,6 @@ public class CalendarView extends VerticalLayout {
         
         // Create controls section (year and activity selectors)
         controlsSection = createFiltersSection();
-        controlsSection.setVisible(false);
         
         // Create calendars container
         calendarsContainer = new Div();
@@ -63,6 +64,9 @@ public class CalendarView extends VerticalLayout {
         contentLayout.add(controlsSection, calendarsContainer);
         
         add(contentLayout);
+        
+        // Load persisted workout data
+        loadWorkoutData();
     }
     
     private Div createFiltersSection() {
@@ -105,21 +109,19 @@ public class CalendarView extends VerticalLayout {
         return section;
     }
     
-    private void processWhoopData(String fileName, InputStream inputStream) {
-        try {
-            WorkoutAnalysis analysis = workoutAnalysisService.analyzeWorkouts(inputStream);
-            
+    private void loadWorkoutData() {
+        // Check if workout data is available in session
+        if (workoutDataService.hasData()) {
             // Initialize controls
             initializeControls();
             
             // Show sections
             controlsSection.setVisible(true);
-            
-        } catch (Exception e) {
-            e.printStackTrace();
-            Notification.show("Error analyzing workout data: " + e.getMessage(), 
+        } else {
+            // No data available, show message
+            Notification.show("No workout data available. Please upload your Whoop data from the Home page.", 
                     5000, Notification.Position.MIDDLE)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                    .addThemeVariants(NotificationVariant.LUMO_CONTRAST);
         }
     }
     
@@ -134,6 +136,7 @@ public class CalendarView extends VerticalLayout {
         activitySelect.setItems(activities);
         // No activities selected by default
     }
+
     
     private void updateCalendars(int year, String activity) {
         calendarsContainer.removeAll();
@@ -190,127 +193,5 @@ public class CalendarView extends VerticalLayout {
             case "swimming" -> "🏊";
             default -> "🏋️";
         };
-    }
-    
-    private void loadSampleData() {
-        try {
-            InputStream sampleCsv = getClass().getResourceAsStream("/data/my_whoop_data_2026_01_03/workouts.csv");
-            if (sampleCsv != null) {
-                List<Workout> workouts = parseSampleCsv(sampleCsv);
-                workoutAnalysisService.setAllWorkouts(workouts);
-                
-                // Analyze all workouts
-                var validWorkouts = workouts.stream()
-                    .filter(w -> w.workoutStartTime() != null)
-                    .toList();
-                
-                Map<String, Integer> activityCounts = new HashMap<>();
-                for (var workout : validWorkouts) {
-                    String activity = workout.activityName();
-                    activityCounts.put(activity, activityCounts.getOrDefault(activity, 0) + 1);
-                }
-                
-                WorkoutAnalysis analysis = new WorkoutAnalysis(validWorkouts.size(), activityCounts, 0); // 0 means all years
-                
-                // Initialize controls
-                initializeControls();
-                
-                // Show sections
-                controlsSection.setVisible(true);
-                
-                Notification.show("Sample data loaded successfully!", 
-                        3000, Notification.Position.BOTTOM_END)
-                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                
-            } else {
-                Notification.show("No sample data found in resources", 
-                        3000, Notification.Position.MIDDLE)
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            Notification.show("Error loading sample data: " + e.getMessage(), 
-                    5000, Notification.Position.MIDDLE)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-        }
-    }
-    
-    private List<Workout> parseSampleCsv(InputStream csvInputStream) throws Exception {
-        List<Workout> workouts = new ArrayList<>();
-        
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(csvInputStream))) {
-            reader.readLine(); // Skip header
-            
-            String line;
-            while ((line = reader.readLine()) != null) {
-                try {
-                    String[] parts = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
-                    
-                    workouts.add(new Workout(
-                        parseDateTime(parts[0]),
-                        parseDateTime(parts[1]),
-                        parts[2],
-                        parseDateTime(parts[3]),
-                        parseDateTime(parts[4]),
-                        parseInteger(parts[5]),
-                        parts[6],
-                        parseDouble(parts[7]),
-                        parseDouble(parts[8]),
-                        parseInteger(parts[9]),
-                        parseInteger(parts[10]),
-                        parseDouble(parts[11]),
-                        parseDouble(parts[12]),
-                        parseDouble(parts[13]),
-                        parseDouble(parts[14]),
-                        parseDouble(parts[15]),
-                        parseBoolean(parts[16])
-                    ));
-                } catch (Exception e) {
-                    // Skip invalid lines
-                }
-            }
-        }
-        
-        return workouts;
-    }
-    
-    private java.time.LocalDateTime parseDateTime(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        try {
-            return java.time.LocalDateTime.parse(value.trim(), java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        } catch (Exception e) {
-            return null;
-        }
-    }
-    
-    private Integer parseInteger(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-    
-    private Double parseDouble(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        try {
-            return Double.parseDouble(value.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-    
-    private Boolean parseBoolean(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        return Boolean.parseBoolean(value.trim());
     }
 }

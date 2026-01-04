@@ -40,7 +40,7 @@ public class WhoopExportInstructionsCard extends Div {
         
         // Introduction paragraph
         Paragraph intro = new Paragraph(
-            "Follow these simple steps to download your personal Whoop data from the mobile app:"
+            "Follow these simple steps to download your personal Whoop data:"
         );
         intro.addClassName("secondary-text");
         intro.getStyle().set("margin-top", "0");

@@ -9,8 +9,17 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 class BottomNavigationElement extends ReactAdapterElement {
   protected override render(hooks: RenderHooks): React.ReactElement | null {
     const [currentPath, setCurrentPath] = hooks.useState<string>('currentPath');
+    const [hasDataState, setHasData] = hooks.useState<boolean>('hasData');
+    
+    // Default hasData to false if undefined
+    const hasData = hasDataState ?? false;
 
     const handleChange = (_event: React.SyntheticEvent, newValue: string) => {
+      // Prevent navigation to disabled views
+      if ((newValue === 'calendar' || newValue === 'heatmap') && !hasData) {
+        return;
+      }
+      
       setCurrentPath(newValue);
       // Dispatch custom event to notify Java side
       this.dispatchEvent(new CustomEvent('navigate', { 
@@ -38,11 +47,21 @@ class BottomNavigationElement extends ReactAdapterElement {
             label="Calendar"
             value="calendar"
             icon={<CalendarMonthIcon />}
+            disabled={!hasData}
+            sx={{
+              opacity: hasData ? 1 : 0.4,
+              cursor: hasData ? 'pointer' : 'not-allowed'
+            }}
           />
           <BottomNavigationAction
             label="Heatmap"
             value="heatmap"
             icon={<FavoriteIcon />}
+            disabled={!hasData}
+            sx={{
+              opacity: hasData ? 1 : 0.4,
+              cursor: hasData ? 'pointer' : 'not-allowed'
+            }}
           />
         </BottomNavigation>
       </div>

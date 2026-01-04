@@ -1,6 +1,5 @@
 package com.kurrle.whoop.ui;
 
-import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,6 +10,7 @@ import java.util.Set;
 import com.kurrle.whoop.Workout;
 import com.kurrle.whoop.WorkoutAnalysis;
 import com.kurrle.whoop.WorkoutAnalysisService;
+import com.kurrle.whoop.data.WorkoutDataService;
 import com.kurrle.whoop.calendar.CalendarHeatMap;
 import com.kurrle.whoop.calendar.CalendarHeatMap.HeatMapValue;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
@@ -23,24 +23,30 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.kurrle.base.ui.MainLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
-@Route("heatmap")
+@Route(value = "heatmap", layout = MainLayout.class)
 @PageTitle("Heat Map")
 @CssImport("./styles.css")
 public class HeatMapView extends VerticalLayout {
 
     private final WorkoutAnalysisService workoutAnalysisService;
+    private final WorkoutDataService workoutDataService;
     private final Div controlsSection;
     private final Div heatmapsContainer;
     
     private Select<Integer> yearSelect;
     private CheckboxGroup<String> activityCheckboxGroup;
 
-    public HeatMapView(WorkoutAnalysisService workoutAnalysisService) {
+    public HeatMapView(
+            WorkoutAnalysisService workoutAnalysisService,
+            WorkoutDataService workoutDataService) {
         this.workoutAnalysisService = workoutAnalysisService;
+        this.workoutDataService = workoutDataService;
+        
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -48,7 +54,6 @@ public class HeatMapView extends VerticalLayout {
         
         // Create controls section (year and activity selectors)
         controlsSection = createFiltersSection();
-        controlsSection.setVisible(false);
         
         // Create heatmaps container
         heatmapsContainer = new Div();
@@ -66,6 +71,9 @@ public class HeatMapView extends VerticalLayout {
         contentLayout.add(controlsSection, heatmapsContainer);
         
         add(contentLayout);
+        
+        // Load persisted workout data
+        loadWorkoutData();
     }
     
     private Div createFiltersSection() {
@@ -102,21 +110,19 @@ public class HeatMapView extends VerticalLayout {
         return section;
     }
     
-    private void processWhoopData(String fileName, InputStream inputStream) {
-        try {
-            WorkoutAnalysis analysis = workoutAnalysisService.analyzeWorkouts(inputStream);
-            
+    private void loadWorkoutData() {
+        // Check if workout data is available in session
+        if (workoutDataService.hasData()) {
             // Initialize controls
             initializeControls();
             
             // Show sections
             controlsSection.setVisible(true);
-            
-        } catch (Exception e) {
-            e.printStackTrace();
-            Notification.show("Error analyzing workout data: " + e.getMessage(), 
+        } else {
+            // No data available, show message
+            Notification.show("No workout data available. Please upload your Whoop data from the Home page.", 
                     5000, Notification.Position.MIDDLE)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                    .addThemeVariants(NotificationVariant.LUMO_CONTRAST);
         }
     }
     
@@ -131,6 +137,7 @@ public class HeatMapView extends VerticalLayout {
         activityCheckboxGroup.setItems(activities);
         // No activities selected by default
     }
+
     
     private void updateHeatmaps() {
         heatmapsContainer.removeAll();
@@ -208,114 +215,5 @@ public class HeatMapView extends VerticalLayout {
             case "golf" -> "⛳";
             default -> "🏋️";
         };
-    }
-    
-    private void loadSampleData() {
-        try {
-            InputStream sampleCsv = getClass().getResourceAsStream("/data/my_whoop_data_2026_01_03/workouts.csv");
-            if (sampleCsv != null) {
-                List<Workout> workouts = parseSampleCsv(sampleCsv);
-                workoutAnalysisService.setAllWorkouts(workouts);
-                
-                // Initialize controls
-                initializeControls();
-                
-                // Show sections
-                controlsSection.setVisible(true);
-                
-                Notification.show("Sample data loaded successfully!", 
-                        3000, Notification.Position.BOTTOM_END)
-                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                
-            } else {
-                Notification.show("No sample data found in resources", 
-                        3000, Notification.Position.MIDDLE)
-                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            Notification.show("Error loading sample data: " + e.getMessage(), 
-                    5000, Notification.Position.MIDDLE)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-        }
-    }
-    
-    private List<Workout> parseSampleCsv(InputStream csvInputStream) throws Exception {
-        List<Workout> workouts = new ArrayList<>();
-        
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(csvInputStream))) {
-            reader.readLine(); // Skip header
-            
-            String line;
-            while ((line = reader.readLine()) != null) {
-                try {
-                    String[] parts = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
-                    
-                    workouts.add(new Workout(
-                        parseDateTime(parts[0]),
-                        parseDateTime(parts[1]),
-                        parts[2],
-                        parseDateTime(parts[3]),
-                        parseDateTime(parts[4]),
-                        parseInteger(parts[5]),
-                        parts[6],
-                        parseDouble(parts[7]),
-                        parseDouble(parts[8]),
-                        parseInteger(parts[9]),
-                        parseInteger(parts[10]),
-                        parseDouble(parts[11]),
-                        parseDouble(parts[12]),
-                        parseDouble(parts[13]),
-                        parseDouble(parts[14]),
-                        parseDouble(parts[15]),
-                        parseBoolean(parts[16])
-                    ));
-                } catch (Exception e) {
-                    // Skip invalid lines
-                }
-            }
-        }
-        
-        return workouts;
-    }
-    
-    private java.time.LocalDateTime parseDateTime(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        try {
-            return java.time.LocalDateTime.parse(value.trim(), java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        } catch (Exception e) {
-            return null;
-        }
-    }
-    
-    private Integer parseInteger(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-    
-    private Double parseDouble(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        try {
-            return Double.parseDouble(value.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-    
-    private Boolean parseBoolean(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
-        }
-        return Boolean.parseBoolean(value.trim());
     }
 }

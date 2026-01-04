@@ -123,6 +123,31 @@ vaadin-checkbox {
 
 .upload-section {
   padding: var(--lumo-space-xl);
+  position: relative;
+  z-index: 1; /* Ensure it's below the bottom nav but above the background */
+}
+
+.upload-section vaadin-upload {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.upload-section vaadin-button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+.button-layout {
+  margin-top: var(--lumo-space-m);
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.button-layout vaadin-button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
 }
 
 .export-instructions-card {
@@ -135,10 +160,6 @@ vaadin-checkbox {
 
 .secondary-text {
   color: var(--lumo-secondary-text-color);
-}
-
-.button-layout {
-  margin-top: var(--lumo-space-m);
 }
 
 .filters-layout {

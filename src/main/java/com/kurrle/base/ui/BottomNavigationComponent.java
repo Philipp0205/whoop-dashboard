@@ -18,6 +18,7 @@ public class BottomNavigationComponent extends ReactAdapterComponent {
 
 		// Listen for navigate events from React
 		getElement().addEventListener("navigate", event -> {
+			System.out.println("Navigation event received" + event.getEventData().get("event.detail.path").asText());
 			String path = event.getEventData().get("event.detail.path").asText();
 			getUI().ifPresent(ui -> ui.navigate(path));
 		}).addEventData("event.detail.path");
