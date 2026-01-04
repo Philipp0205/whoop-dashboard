@@ -5,9 +5,11 @@ A Vaadin Flow application with React UI for visualizing Whoop fitness data.
 ## Features
 
 - 📊 **Dashboard Overview**: Summary cards showing average recovery, HRV, sleep duration, and total workouts
+- 🏋️ **Workout Analysis**: Workout strain and calories burned, activity type distribution
+
+Maybe coming soon: 
 - 😴 **Sleep Analysis**: Sleep duration charts, sleep performance tracking, and sleep stage distribution (Light, Deep, REM)
 - ❤️ **Recovery Tracking**: Recovery score trends with resting heart rate correlation
-- 🏋️ **Workout Analysis**: Workout strain and calories burned, activity type distribution
 - 📈 **Strain Monitoring**: Daily strain trends over time
 - 💓 **HRV Trends**: Heart Rate Variability tracking for stress and recovery insights
 
@@ -61,14 +63,14 @@ src/main/
 
 ## Screenshots
 
-The dashboard provides interactive charts showing:
-- Recovery score over time with resting heart rate
-- Sleep duration and performance
-- Sleep stage distribution (pie chart)
-- Workout strain and calories
-- Activity type breakdown
-- Daily strain trends
-- HRV trends
+### Dashboard View
+![Dashboard Overview](screenshots%20/Dashboard.png)
+
+### Calendar View
+![Calendar View](screenshots%20/CalendarView.png)
+
+### Heat Maps View
+![Heat Maps View](screenshots%20/HeatMapView.png)
 
 ## Building for Production
 
