@@ -72,9 +72,71 @@ The dashboard provides interactive charts showing:
 
 ## Building for Production
 
+Build a production-optimized version of the application:
+
 ```bash
-./mvnw -Pproduction package
+./mvnw clean package -Pproduction
 ```
+
+The production build will:
+- Create an optimized frontend bundle with minification
+- Exclude development-only dependencies (vaadin-dev)
+- Generate a standalone JAR file in the `target/` directory
+
+## Deploying to Heroku
+
+### Prerequisites
+- [Heroku CLI](https://devcenter.heroku.com/articles/heroku-cli) installed
+- Heroku account (sign up at https://signup.heroku.com/)
+
+### Deployment Steps
+
+1. **Log in to Heroku:**
+   ```bash
+   heroku login
+   ```
+
+2. **Install Heroku Java plugin:**
+   ```bash
+   heroku plugins:install java
+   ```
+
+3. **Create a production build:**
+   ```bash
+   ./mvnw clean package -Pproduction
+   ```
+
+4. **Create a Heroku application:**
+   ```bash
+   heroku create --no-remote
+   ```
+   Note the generated application name from the output.
+
+5. **Deploy the application:**
+   ```bash
+   heroku deploy:jar target/whoop-dashboard-1.0-SNAPSHOT.jar --app YOUR-APP-NAME
+   ```
+   Replace `YOUR-APP-NAME` with the name from step 4.
+
+6. **Open your application:**
+   The deployment command will display the URL when complete, or run:
+   ```bash
+   heroku open --app YOUR-APP-NAME
+   ```
+
+### Production Configuration
+
+The application is configured for production deployment with:
+- **Java 21 runtime** (specified in `system.properties`)
+- **Production profile** that excludes development dependencies
+- **Port configuration** that reads from Heroku's `PORT` environment variable
+- **Production-safe properties** (development-only settings removed)
+
+**Important:** For production use, you should:
+- Configure a production database (not H2)
+- Use a proper database migration tool like Flyway
+- Set up proper security configurations
+- Configure environment-specific properties via Heroku config vars
 
 ## License
 

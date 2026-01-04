@@ -125,6 +125,10 @@ vaadin-checkbox {
   padding: var(--lumo-space-xl);
 }
 
+.export-instructions-card {
+  padding: var(--lumo-space-xl);
+}
+
 .section-title {
   margin-top: 0;
 }

@@ -1,6 +1,5 @@
 package com.kurrle.whoop.ui;
 
-import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
@@ -11,28 +10,34 @@ import com.vaadin.flow.router.Route;
 public class HomeView extends VerticalLayout {
 
     private final WhoopUploadSection uploadSection;
+    private final WhoopExportInstructionsCard instructionsCard;
 	
 	public HomeView() {
 		setSizeFull();
 		setAlignItems(FlexComponent.Alignment.CENTER);
-		setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+		setJustifyContentMode(FlexComponent.JustifyContentMode.START);
+		setPadding(true);
+		getStyle()
+			.set("background-color", "#f5f7fa")
+			.set("overflow-y", "auto");
 		
+		// Container for content with max width
+		VerticalLayout contentContainer = new VerticalLayout();
+		contentContainer.setMaxWidth("900px");
+		contentContainer.setWidthFull();
+		contentContainer.setPadding(false);
+		contentContainer.setSpacing(true);
+		contentContainer.getStyle().set("gap", "var(--lumo-space-l)");
 		
-		// another card compoment that explains how to get the whoop data
-		Div infoCard = new Div();
-		infoCard.addClassName("info-card");
-		infoCard.setWidth("400px");
-		infoCard.add("<h2>Welcome to the Whoop Dashboard</h2>"
-				+ "<p>To get started, please export your data from the Whoop app. "
-				+ "Once you have the <code>my_whoop_data_*.zip"
-				+ "</code> file, you can upload it below to analyze your workouts and view activity patterns.</p>"
-				+ "<p>If you don't have a Whoop account yet, you can sign up");
+		// Create export instructions card
+        instructionsCard = new WhoopExportInstructionsCard();
 		
-		  // Create upload section (reusable component)
+		// Create upload section (reusable component)
         uploadSection = new WhoopUploadSection();
 //        uploadSection.setOnUploadSuccess(this::processWhoopData);
 //        uploadSection.setOnLoadSampleData(this::loadSampleData);
 		
-		add(infoCard, uploadSection);
+        contentContainer.add(instructionsCard, uploadSection);
+		add(contentContainer);
 	}
 }

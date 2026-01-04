@@ -2,9 +2,8 @@ package com.kurrle.whoop.ui;
 
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.H3;
-import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.html.ListItem;
+import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -57,58 +56,20 @@ public class WhoopExportInstructionsCard extends Div {
         step1.add(createStepText("Open the ", "Whoop mobile app", " on your smartphone"));
         
         ListItem step2 = new ListItem();
-        step2.add(createStepText("Tap on your ", "profile icon", " (bottom right corner)"));
-        
-        ListItem step3 = new ListItem();
-        step3.add(createStepText("Select ", "Settings", " from the menu"));
-        
+        step2.add(createStepText("Tap on your ", "More", " (bottom right corner)"));
+                
         ListItem step4 = new ListItem();
-        step4.add(createStepText("Scroll down and tap ", "Privacy and Data", ""));
-        
-        ListItem step5 = new ListItem();
-        step5.add(createStepText("Tap ", "Download My Data", ""));
+        step4.add(createStepText("Scroll down and tap ", "Export Whoop Data", ""));
         
         ListItem step6 = new ListItem();
-        step6.add(createStepText("Confirm your request - you'll receive an email when your data is ready (usually within 24 hours)", "", ""));
+        step6.add(createStepText("Confirm your request - you'll receive an email ", "", ""));
         
         ListItem step7 = new ListItem();
         step7.add(createStepText("Download the ", "my_whoop_data_*.zip", " file from the email"));
         
-        instructionsList.add(step1, step2, step3, step4, step5, step6, step7);
+        instructionsList.add(step1, step2, step4, step6, step7);
         
-        // Tips section
-        Div tipsSection = new Div();
-        tipsSection.getStyle()
-            .set("margin-top", "var(--lumo-space-l)")
-            .set("padding", "var(--lumo-space-m)")
-            .set("background-color", "var(--lumo-contrast-5pct)")
-            .set("border-radius", "var(--lumo-border-radius-m)")
-            .set("border-left", "4px solid var(--lumo-primary-color)");
-        
-        H3 tipsTitle = new H3("💡 Tips");
-        tipsTitle.getStyle()
-            .set("margin-top", "0")
-            .set("margin-bottom", "var(--lumo-space-s)")
-            .set("font-size", "var(--lumo-font-size-m)");
-        
-        Paragraph tip1 = new Paragraph("• The data export includes all your workouts, recovery, sleep, and strain data");
-        tip1.getStyle()
-            .set("margin", "var(--lumo-space-xs) 0")
-            .set("color", "var(--lumo-secondary-text-color)");
-        
-        Paragraph tip2 = new Paragraph("• The file is typically 5-20 MB depending on how long you've been using Whoop");
-        tip2.getStyle()
-            .set("margin", "var(--lumo-space-xs) 0")
-            .set("color", "var(--lumo-secondary-text-color)");
-        
-        Paragraph tip3 = new Paragraph("• You can request a new export anytime to get updated data");
-        tip3.getStyle()
-            .set("margin", "var(--lumo-space-xs) 0")
-            .set("color", "var(--lumo-secondary-text-color)");
-        
-        tipsSection.add(tipsTitle, tip1, tip2, tip3);
-        
-        add(titleContainer, intro, instructionsList, tipsSection);
+        add(titleContainer, intro, instructionsList);
     }
     
     /**
