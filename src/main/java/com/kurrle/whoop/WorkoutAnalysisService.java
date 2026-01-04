@@ -94,10 +94,29 @@ public class WorkoutAnalysisService {
     private List<Workout> parseWorkoutsFromZip(InputStream zipInputStream) throws IOException {
         List<Workout> workouts = new ArrayList<>();
         
+        // Support multiple language versions of the workouts CSV file
+        List<String> possibleWorkoutFileNames = Arrays.asList(
+            "workouts.csv",      // English
+            "trainings.csv",     // German (Trainings.csv)
+            "entrenamientos.csv", // Spanish
+            "entraînements.csv",  // French
+            "allenamenti.csv",    // Italian
+            "treinos.csv",        // Portuguese
+            "trainingen.csv",     // Dutch
+            "träningar.csv",      // Swedish
+            "treninger.csv"       // Norwegian
+        );
+        
         try (ZipInputStream zis = new ZipInputStream(zipInputStream)) {
             ZipEntry entry;
             while ((entry = zis.getNextEntry()) != null) {
-                if (entry.getName().endsWith("workouts.csv")) {
+                String entryName = entry.getName().toLowerCase();
+                
+                // Check if the entry matches any of the known workout file names
+                boolean isWorkoutFile = possibleWorkoutFileNames.stream()
+                    .anyMatch(fileName -> entryName.endsWith(fileName.toLowerCase()));
+                
+                if (isWorkoutFile) {
                     workouts = parseWorkoutsCsv(zis);
                     break;
                 }
