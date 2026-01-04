@@ -8,6 +8,10 @@
 *.iml
 .DS_Store
 
+# Data folders - exclude from version control (but keep Java source files)
+src/main/resources/data/
+data/
+
 # The following files are generated/updated by vaadin-maven-plugin
 node_modules/
 src/main/frontend/generated/
